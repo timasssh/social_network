@@ -10,6 +10,9 @@ import com.example.backend.repository.LikeRepository;
 import com.example.backend.repository.PostRepository;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,10 +25,23 @@ public class PostService {
     private final LikeRepository likeRepository;
 
     public ResponsePostDTO selectPostById(Long id) throws RuntimeException{
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
+            // pegando informações do usuário autenticado
+            User user = (User) authentication.getPrincipal();
+
+            return convertPostToDTO(
+                    postRepository.findById(id).orElseThrow(
+                            () -> new RuntimeException("Post not found!")
+                    ), likeRepository.countByPost_Id(id), likeRepository.existsByPost_IdAndUser_Id(id, user.getId())
+            );
+        }
+
         return convertPostToDTO(
                 postRepository.findById(id).orElseThrow(
                         () -> new RuntimeException("Post not found!")
-                )
+                ), likeRepository.countByPost_Id(id), false
         );
     }
     public List<ResponsePostDTO> selectAllPosts() {
@@ -33,7 +49,22 @@ public class PostService {
         List<ResponsePostDTO> response = new ArrayList<>();
 
         for(Post currentPost : posts) {
-            response.add(convertPostToDTO(currentPost));
+            boolean likedByCurrentUser = false;
+
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            System.out.println(authentication.toString());
+
+            if (authentication != null && authentication.isAuthenticated()
+                    && !(authentication instanceof AnonymousAuthenticationToken)) {
+                // pegando informações do usuário autenticado
+                User user = (User) authentication.getPrincipal();
+
+                System.out.println("teste if");
+
+                likedByCurrentUser = likeRepository.existsByPost_IdAndUser_Id(currentPost.getId(), user.getId());
+            }
+
+            response.add(convertPostToDTO(currentPost, likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser));
         }
 
         return response;
@@ -44,7 +75,7 @@ public class PostService {
         try {
             postRepository.save(newPost);
 
-            return convertPostToDTO(newPost);
+            return convertPostToDTO(newPost, 0L, false);
         } catch (Exception exception) {
             throw new Exception("Failed to save post!");
         }
@@ -88,9 +119,10 @@ public class PostService {
 
         return newPost;
     }
-    public @NonNull ResponsePostDTO convertPostToDTO(@NonNull Post postToConvert) {
-        return new ResponsePostDTO(postToConvert.getId(), postToConvert.getTitle(), postToConvert.getMessage(), postToConvert.getAuthor().getUsername(), postToConvert.getLikes());
+    public @NonNull ResponsePostDTO convertPostToDTO(@NonNull Post postToConvert, @NonNull Long likes, @NonNull boolean likedByCurrentUser) {
+        return new ResponsePostDTO(postToConvert.getId(), postToConvert.getTitle(), postToConvert.getMessage(), postToConvert.getAuthor().getUsername(), likes , likedByCurrentUser);
     }
+
     public @NonNull Post getPostFromResponsePostDTO(@NonNull ResponsePostDTO responsePostDTO) {
         return postRepository.findById(responsePostDTO.id()).orElseThrow(() -> new RuntimeException("Post not found!"));
     }

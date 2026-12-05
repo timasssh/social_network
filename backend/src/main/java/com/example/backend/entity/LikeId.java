@@ -10,6 +10,6 @@ import java.io.Serializable;
 @AllArgsConstructor
 @EqualsAndHashCode
 public class LikeId implements Serializable {
-    private String user_id;
-    private Long post_id;
+    private String user;
+    private Long post;
 }

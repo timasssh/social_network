@@ -27,8 +27,12 @@ export async function fetchNewPost(
 
     return data;
 }
-export async function fetchPosts() : Promise<Post[]> {
-    const response = await fetch("/api/posts");
+export async function fetchPosts(token : string | null) : Promise<Post[]> {
+    const response = await fetch("/api/posts", {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
     
     if (!response.ok) {
         throw new Error(`Erro HTTP: ${response.status}`);

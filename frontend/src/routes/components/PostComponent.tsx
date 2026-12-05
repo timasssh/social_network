@@ -18,7 +18,8 @@ type postProps = {
     "message": string,
     "author": string,
     "likes": number,
-    "id": number
+    "id": number,
+    "likedByCurrentUser" : boolean
 }
 
 export function PostComponent(postProps: postProps) {
@@ -28,7 +29,7 @@ export function PostComponent(postProps: postProps) {
     
     const [displayPost, setDisplayPost] = useState(true);
     
-    const [isLiked, setIsLiked] = useState(false);
+    const [isLiked, setIsLiked] = useState(postProps.likedByCurrentUser);
     const [likesTotal, setLikesTotal] = useState(postProps.likes);
 
     const [error, setError] = useState<Error | null>(null);

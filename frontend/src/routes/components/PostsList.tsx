@@ -6,8 +6,11 @@ import type Post from "../types/Post";
 
 import style from "./styles/PostsList.module.css";
 import { fetchPosts, fetchPostsFromUser } from "../services/PostService";
+import { useAuth } from "./AuthProviderComponent";
 
 export function PostsList({username} : {username?: string}) {
+    const { token } = useAuth();
+
     const [fetchLoading, setFetchLoading] = useState(true);
     const [posts, setPosts] = useState<Post[]>([]);
     const [error, setError] = useState<Error | null>(null);
@@ -15,7 +18,7 @@ export function PostsList({username} : {username?: string}) {
     useEffect(() => {
         async function fetchData() {
             try {
-                const data = await fetchPosts();
+                const data = await fetchPosts(token);
                 setPosts(data);
                 setFetchLoading(false);
             } catch (error) {
@@ -47,6 +50,6 @@ export function PostsList({username} : {username?: string}) {
     }
    
     return <section className={style.postsList}>
-        {fetchLoading ? <LoadingComponent text="Carregando"/> : posts.map((post) => <PostComponent key={post.id} id={post.id} title={post.title} message={post.message} author={post.author} likes={post.likes} />)}
+        {fetchLoading ? <LoadingComponent text="Carregando"/> : posts.map((post) => <PostComponent key={post.id} id={post.id} title={post.title} message={post.message} author={post.author} likes={post.likes} likedByCurrentUser={post.likedByCurrentUser} />)}
     </section>
 }

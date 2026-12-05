@@ -6,10 +6,14 @@ import com.example.backend.dto.UserEditRequestDTO;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.User;
 import com.example.backend.exception.PermissionDeniedException;
+import com.example.backend.repository.LikeRepository;
 import com.example.backend.repository.PostRepository;
 import com.example.backend.repository.UserRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +28,8 @@ public class UserService {
     private PostRepository postRepository;
     @Autowired
     private PostService postService; // TODO: desvincular UserService de PostService
+    @Autowired
+    private LikeRepository likeRepository;
 
     public List<ResponseUserDTO> selectAllUsers() {
         try {
@@ -88,7 +94,23 @@ public class UserService {
             List<ResponsePostDTO> response = new ArrayList<>();
 
             for(Post currentPost : posts) {
-                response.add(postService.convertPostToDTO(currentPost));
+                boolean likedByCurrentUser = false;
+
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                if (authentication != null && authentication.isAuthenticated()
+                        && !(authentication instanceof AnonymousAuthenticationToken)) {
+                    // pegando informações do usuário autenticado
+                    User user = (User) authentication.getPrincipal();
+
+                    likedByCurrentUser = likeRepository.existsByPost_IdAndUser_Id(currentPost.getId(), user.getId());
+                }
+
+//                response.add(postService.convertPostToDTO(currentPost));
+                response.add(new ResponsePostDTO(
+                        currentPost.getId(), currentPost.getTitle(),
+                        currentPost.getMessage(), currentPost.getAuthor().getUsername(),
+                        likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser
+                ));
             }
 
             return response;

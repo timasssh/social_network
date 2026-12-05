@@ -4,4 +4,5 @@ export default interface Post {
     message: string;
     author: string;
     likes: number;
+    likedByCurrentUser : boolean;
 }
