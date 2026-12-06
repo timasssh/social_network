@@ -6,6 +6,7 @@ import com.example.backend.dto.ResponsePostDTO;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.User;
 import com.example.backend.exception.PermissionDeniedException;
+import com.example.backend.repository.CommentRepository;
 import com.example.backend.repository.LikeRepository;
 import com.example.backend.repository.PostRepository;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,7 @@ import java.util.List;
 public class PostService {
     private final PostRepository postRepository;
     private final LikeRepository likeRepository;
+    private final CommentRepository commentRepository;
 
     public ResponsePostDTO selectPostById(Long id) throws RuntimeException{
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -34,14 +36,16 @@ public class PostService {
             return convertPostToDTO(
                     postRepository.findById(id).orElseThrow(
                             () -> new RuntimeException("Post not found!")
-                    ), likeRepository.countByPost_Id(id), likeRepository.existsByPost_IdAndUser_Id(id, user.getId())
+                    ), likeRepository.countByPost_Id(id), likeRepository.existsByPost_IdAndUser_Id(id, user.getId()),
+                    commentRepository.countByPost_Id(id)
             );
         }
 
         return convertPostToDTO(
                 postRepository.findById(id).orElseThrow(
                         () -> new RuntimeException("Post not found!")
-                ), likeRepository.countByPost_Id(id), false
+                ), likeRepository.countByPost_Id(id), false,
+                commentRepository.countByPost_Id(id)
         );
     }
     public List<ResponsePostDTO> selectAllPosts() {
@@ -64,7 +68,7 @@ public class PostService {
                 likedByCurrentUser = likeRepository.existsByPost_IdAndUser_Id(currentPost.getId(), user.getId());
             }
 
-            response.add(convertPostToDTO(currentPost, likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser));
+            response.add(convertPostToDTO(currentPost, likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser, commentRepository.countByPost_Id(currentPost.getId())));
         }
 
         return response;
@@ -75,7 +79,7 @@ public class PostService {
         try {
             postRepository.save(newPost);
 
-            return convertPostToDTO(newPost, 0L, false);
+            return convertPostToDTO(newPost, 0L, false, 0L);
         } catch (Exception exception) {
             throw new Exception("Failed to save post!");
         }
@@ -119,8 +123,8 @@ public class PostService {
 
         return newPost;
     }
-    public @NonNull ResponsePostDTO convertPostToDTO(@NonNull Post postToConvert, @NonNull Long likes, @NonNull boolean likedByCurrentUser) {
-        return new ResponsePostDTO(postToConvert.getId(), postToConvert.getTitle(), postToConvert.getMessage(), postToConvert.getAuthor().getUsername(), likes , likedByCurrentUser);
+    public @NonNull ResponsePostDTO convertPostToDTO(@NonNull Post postToConvert, @NonNull Long likes, @NonNull boolean likedByCurrentUser, @NonNull Long comments) {
+        return new ResponsePostDTO(postToConvert.getId(), postToConvert.getTitle(), postToConvert.getMessage(), postToConvert.getAuthor().getUsername(), likes , likedByCurrentUser, comments);
     }
 
     public @NonNull Post getPostFromResponsePostDTO(@NonNull ResponsePostDTO responsePostDTO) {

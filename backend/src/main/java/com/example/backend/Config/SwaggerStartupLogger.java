@@ -1,4 +1,4 @@
-package com.example.backend.entity;
+package com.example.backend.Config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;

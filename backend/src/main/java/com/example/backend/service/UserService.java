@@ -6,6 +6,7 @@ import com.example.backend.dto.UserEditRequestDTO;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.User;
 import com.example.backend.exception.PermissionDeniedException;
+import com.example.backend.repository.CommentRepository;
 import com.example.backend.repository.LikeRepository;
 import com.example.backend.repository.PostRepository;
 import com.example.backend.repository.UserRepository;
@@ -30,6 +31,8 @@ public class UserService {
     private PostService postService; // TODO: desvincular UserService de PostService
     @Autowired
     private LikeRepository likeRepository;
+    @Autowired
+    CommentRepository commentRepository;
 
     public List<ResponseUserDTO> selectAllUsers() {
         try {
@@ -109,7 +112,8 @@ public class UserService {
                 response.add(new ResponsePostDTO(
                         currentPost.getId(), currentPost.getTitle(),
                         currentPost.getMessage(), currentPost.getAuthor().getUsername(),
-                        likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser
+                        likeRepository.countByPost_Id(currentPost.getId()), likedByCurrentUser,
+                        commentRepository.countByPost_Id(currentPost.getId())
                 ));
             }
 

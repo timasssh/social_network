@@ -1,5 +1,6 @@
-package com.example.backend.entity;
+package com.example.backend.security;
 
+import com.example.backend.entity.User;
 import com.example.backend.repository.UserRepository;
 import com.example.backend.service.TokenService;
 import jakarta.servlet.FilterChain;
