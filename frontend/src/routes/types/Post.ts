@@ -5,4 +5,5 @@ export default interface Post {
     author: string;
     likes: number;
     likedByCurrentUser : boolean;
+    comments: number;
 }

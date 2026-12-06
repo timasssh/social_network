@@ -19,7 +19,8 @@ type postProps = {
     "author": string,
     "likes": number,
     "id": number,
-    "likedByCurrentUser" : boolean
+    "likedByCurrentUser" : boolean,
+    "comments": number
 }
 
 export function PostComponent(postProps: postProps) {
@@ -31,6 +32,7 @@ export function PostComponent(postProps: postProps) {
     
     const [isLiked, setIsLiked] = useState(postProps.likedByCurrentUser);
     const [likesTotal, setLikesTotal] = useState(postProps.likes);
+    const [commentsTotal, setCommentsTotal] = useState(postProps.comments);
 
     const [error, setError] = useState<Error | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
@@ -171,7 +173,7 @@ export function PostComponent(postProps: postProps) {
             <span className={style.postInteractionInfo}
             onClick={handleCreateCommentClick}>
                 <HiAnnotation className={style.postInteractionButton} />
-                {likesTotal}
+                {commentsTotal}
             </span>
         </section>
     </article>

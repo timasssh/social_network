@@ -50,6 +50,6 @@ export function PostsList({username} : {username?: string}) {
     }
    
     return <section className={style.postsList}>
-        {fetchLoading ? <LoadingComponent text="Carregando"/> : posts.map((post) => <PostComponent key={post.id} id={post.id} title={post.title} message={post.message} author={post.author} likes={post.likes} likedByCurrentUser={post.likedByCurrentUser} />)}
+        {fetchLoading ? <LoadingComponent text="Carregando"/> : posts.map((post) => <PostComponent key={post.id} id={post.id} title={post.title} message={post.message} author={post.author} likes={post.likes} likedByCurrentUser={post.likedByCurrentUser} comments={post.comments} />)}
     </section>
 }
