@@ -1,11 +1,14 @@
 import type Comment from "../types/Comment";
 
 export async function fetchNewComment(
-    parent_comment_id: null | number,
-    parent_post_id: null | number,
+    post_id: null | number,
     message: string,
     token: string | null
 ): Promise<Comment> {
+    if (!token) {
+        throw new Error("Usuário não autenticado.");
+    }
+
     const response = await fetch("/api/comments", {
         method: "POST",
         headers: {
@@ -14,14 +17,14 @@ export async function fetchNewComment(
             "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
-            parent_comment_id,
-            parent_post_id,
-            message
+            message,
+            post_id
         })
     });
 
     if (!response.ok) {
-        throw new Error(`Erro HTTP: ${response.status}`);
+        const error = await response.text();
+        throw new Error(`Erro HTTP: ${response.status} - ${error}`);
     }
 
     // console.log(response);

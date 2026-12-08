@@ -10,8 +10,7 @@ type createCommentMenuComponentProps = {
     setSuccessMessageFunction: (value: string | null) => void;
     setErrorMessageFunction: (value: Error | null) => void;
     setVisibilityOfMenu: (value: boolean) => void;
-    parent_comment_id: number | null;
-    parent_post_id: number | null;
+    post_id: number | null;
 }
 
 export default function CreateCommentMenuComponent(props: createCommentMenuComponentProps) {
@@ -45,13 +44,13 @@ export default function CreateCommentMenuComponent(props: createCommentMenuCompo
             setFetchLoading(true);
 
             const data = await fetchNewComment(
-                props.parent_comment_id,
-                props.parent_post_id,
+                props.post_id,
                 trimmedComment,
                 token,
             );
 
             setCommentMessage("");
+            props.setSuccessMessageFunction("Comentário criado com sucesso!");
         } catch (error) {
             if (error instanceof Error) {
                 props.setErrorMessageFunction(error);

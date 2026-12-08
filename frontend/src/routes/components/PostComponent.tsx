@@ -112,7 +112,6 @@ export function PostComponent(postProps: postProps) {
     }
 
     async function editPostMessage() {
-        // TODO: fetch to API
         const maxCharactersPostMessage = 255;
         setEditedMessage(editedMessage.trim());
 
@@ -140,7 +139,7 @@ export function PostComponent(postProps: postProps) {
     </>
 
     return <article className={style.post + " simpleShadow"}>
-        {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} parent_comment_id={null} parent_post_id={postProps.id} />}
+        {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} post_id={postProps.id} />}
 
         {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
         {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
