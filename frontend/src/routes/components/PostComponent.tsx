@@ -103,7 +103,8 @@ export function PostComponent(postProps: postProps) {
         setError(new Error("Seja premium para editar seus pots!"));
     }
     
-    async function deletePost() {
+    async function deletePost(event: React.MouseEvent<HTMLButtonElement>) {
+        event.stopPropagation();
         try {
             if(!token) throw new Error("Found unexpected error when checking user authentication :(");
 
@@ -150,44 +151,43 @@ export function PostComponent(postProps: postProps) {
     </>
 
     // TODO: refact "stopPropagation" and click handlers
-    return <article onClick={handleClickRedirection} className={style.post + " simpleShadow" + (postProps.onClickRedirectionLink ? " cursorPointer" : "")}>
+    return <>
         {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} post_id={postProps.id} />}
-
-        {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
-        {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
-        <section className={style.postActions} >
-            <Link onClick={(event) => event.stopPropagation()} to={"/user/" + postProps.author} className={style.postAuthor}>@{postProps.author}</Link>
-            {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={(event) => {event.stopPropagation(); handleMenuOptionsClick()}} />}
-            {showPostOptionsMenu && <section className={style.postOptionsMenu} >
-                <button onClick={deletePost} className="defaultButton">excluir post<BsTrashFill /></button>
-                <button onClick={handleEditPostClick} className="defaultButton">editar post<FaGem/></button>
-            </section>}
-        </section>
-        <p className={style.postTitle}>{postProps.title}</p>
-
-        {!showEditPostMessageMenu && <p>{currentMessage}</p>}
-        {showEditPostMessageMenu && <section className={style.editPostMessageWrapper} >
-            <label htmlFor="editPostMessageInput"><small>editando mensagem do post...</small></label>
-            <textarea onInput={(event) => setEditedMessage(event.currentTarget.value)} name="editPostMessage" id="editPostMessageInput" defaultValue={postProps.message}></textarea>
-
-            <section className={style.editPostMessageOptions} >
-                <button onClick={() => setShowEditPostMessageMenu(false)} className="defaultButton">Cancelar</button>
-                <button onClick={() => editPostMessage()} className="defaultButton">Editar mensagem</button>
+        <article onClick={handleClickRedirection} className={style.post + " simpleShadow" + (postProps.onClickRedirectionLink ? " cursorPointer" : "")}>
+            {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
+            {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
+            <section className={style.postActions} >
+                <Link onClick={(event) => event.stopPropagation()} to={"/user/" + postProps.author} className={style.postAuthor}>@{postProps.author}</Link>
+                {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={(event) => {event.stopPropagation(); handleMenuOptionsClick()}} />}
+                {showPostOptionsMenu && <section className={style.postOptionsMenu} >
+                    <button onClick={deletePost} className="defaultButton">excluir post<BsTrashFill /></button>
+                    <button onClick={handleEditPostClick} className="defaultButton">editar post<FaGem/></button>
+                </section>}
             </section>
-        </section>}
+            <p className={style.postTitle}>{postProps.title}</p>
 
-        <section className={style.postInteractions}>
-            <span className={style.postInteractionInfo} 
-            onClick={(event) => {
-                event.stopPropagation()
-                !token ? setError(new Error("Faça login para interagir com posts!")) : isLiked ? dislikePost() : likePost()}}>
-                {!isLiked ? <GoHeart className={style.postInteractionButton} /> : <GoHeartFill  className={style.postInteractionButton} />}{likesTotal}
-            </span>
-            <span className={style.postInteractionInfo}
-            onClick={handleCreateCommentClick}>
-                <HiAnnotation className={style.postInteractionButton} />
-                {commentsTotal}
-            </span>
-        </section>
-    </article>
+            {!showEditPostMessageMenu && <p>{currentMessage}</p>}
+            {showEditPostMessageMenu && <section onClick={(event) => event.stopPropagation()} className={style.editPostMessageWrapper} >
+                <label htmlFor="editPostMessageInput"><small>editando mensagem do post...</small></label>
+                <textarea onInput={(event) => setEditedMessage(event.currentTarget.value)} name="editPostMessage" id="editPostMessageInput" defaultValue={postProps.message}></textarea>
+
+                <section className={style.editPostMessageOptions} >
+                    <button onClick={() => setShowEditPostMessageMenu(false)} className="defaultButton">Cancelar</button>
+                    <button onClick={() => editPostMessage()} className="defaultButton">Editar mensagem</button>
+                </section>
+            </section>}
+
+            <section onClick={(event) => event.stopPropagation()} className={style.postInteractions}>
+                <span className={style.postInteractionInfo} 
+                onClick={() => !token ? setError(new Error("Faça login para interagir com posts!")) : isLiked ? dislikePost() : likePost()}>
+                    {!isLiked ? <GoHeart className={style.postInteractionButton} /> : <GoHeartFill  className={style.postInteractionButton} />}{likesTotal}
+                </span>
+                <span className={style.postInteractionInfo}
+                onClick={handleCreateCommentClick}>
+                    <HiAnnotation className={style.postInteractionButton} />
+                    {commentsTotal}
+                </span>
+            </section>
+        </article>
+    </>
 }
