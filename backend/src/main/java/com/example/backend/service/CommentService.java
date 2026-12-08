@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -59,18 +60,37 @@ public class CommentService {
             throw new Exception("Failed to delete post! " + exception.getMessage());
         }
     }
+
+    @Transactional(readOnly = true)
     public List<ResponseCommentDTO> selectAllCommentsFromPost(Long post_id) {
         try {
             List<Comment> comments = commentRepository.findAllByPost_Id(post_id);
             List<ResponseCommentDTO> response = new ArrayList<>();
 
             for(Comment currentComment : comments) {
+                System.out.println("================================");
+                Post post = currentComment.getPost();
+
+                System.out.println("Post: aaaaaaaaaaaaaaaaaaaaaa ");
+                System.out.println("Post: " + post.getId());
+                System.out.println("Post: " + post.getMessage());
+                System.out.println("Post: " + post.getTitle());
+
+
+
+                User author = post.getAuthor();
+
+                System.out.println("Autor do post: " + author.toString());
+                System.out.println("Username: " + author.getUsername());
+                System.out.println("================================");
+
                 response.add(new ResponseCommentDTO(
                         currentComment.getId(),
                         currentComment.getMessage(),
                         currentComment.getAuthor().getUsername(),
                         currentComment.getPost().getId(),
-                        currentComment.getCreated_at()
+                        currentComment.getCreated_at(),
+                        currentComment.getPost().getAuthor().getUsername()
                 ));
             }
 
@@ -80,7 +100,8 @@ public class CommentService {
         }
     }
 
+    @Transactional(readOnly = true)
     public @NonNull ResponseCommentDTO convertCommentToDTO(@NonNull Comment commentToConvert) {
-        return new ResponseCommentDTO(commentToConvert.getId(), commentToConvert.getMessage(), commentToConvert.getAuthor().getUsername(), commentToConvert.getPost().getId(), commentToConvert.getCreated_at());
+        return new ResponseCommentDTO(commentToConvert.getId(), commentToConvert.getMessage(), commentToConvert.getAuthor().getUsername(), commentToConvert.getPost().getId(), commentToConvert.getCreated_at(), commentToConvert.getPost().getAuthor().getUsername());
     }
 }
