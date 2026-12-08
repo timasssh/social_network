@@ -32,3 +32,21 @@ export async function fetchNewComment(
 
     return data;
 }
+export async function fetchPostComments(
+    postId: number, 
+    token: string | null
+) : Promise<Comment[]> {
+    const response = await fetch(`/api/posts/${postId}/comments`, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+    
+    if (!response.ok) {
+        throw new Error(`Erro HTTP: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+}

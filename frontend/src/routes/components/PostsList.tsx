@@ -7,7 +7,6 @@ import type Post from "../types/Post";
 import style from "./styles/PostsList.module.css";
 import { fetchPosts, fetchPostsFromUser } from "../services/PostService";
 import { useAuth } from "./AuthProviderComponent";
-import { Link } from "react-router-dom";
 
 export function PostsList({username} : {username?: string}) {
     const { token } = useAuth();

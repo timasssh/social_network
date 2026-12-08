@@ -130,3 +130,21 @@ export async function fetchEditPostMessage(
         throw new Error(`Erro HTTP: ${response.status}`);
     }
 }
+export async function fetchPost(
+    postId: number,
+    token : string | null
+) : Promise<Post> {
+    const response = await fetch(`/api/posts/${postId}`, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+    
+    if (!response.ok) {
+        throw new Error(`Erro HTTP: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+}
