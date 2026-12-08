@@ -3,5 +3,5 @@ export default interface Comment {
     post_id: null | number,
     author_username: string
     message: string
-    created_at: Date
+    created_at: string
 }

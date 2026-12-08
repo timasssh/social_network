@@ -8,6 +8,8 @@ import { fetchPostComments } from "./services/CommentService";
 import type Comment from "./types/Comment";
 import { LoadingComponent } from "./components/LoadingComponent";
 import { PostComponent } from "./components/PostComponent";
+import { CommentComponent } from "./components/CommentComponent";
+import style from "./styles/PostComments.module.css"
 
 export function PostComments() {
     const params = useParams();
@@ -54,26 +56,26 @@ export function PostComments() {
         return <ErrorComponent errorTitle="Algo deu errado enquanto buscava os posts :(" error={error} />
     }
 
-    return <main>
-        <h1>Comments of post {post_id}</h1>
-        {fetchLoading ? 
-            <LoadingComponent text="Carregando post"/> :
-            post !== null && <PostComponent author={post.author} comments={post.comments} 
-                id={post.id} likedByCurrentUser={post.likedByCurrentUser} likes={post.likes} 
-                key={post.id} message={post.message} title={post.title} />
-        }
-        <h1>Commentários do post</h1>
-        {fetchLoading ?
-            <LoadingComponent text="Carregando comentários"/> :
-            comments.map((comment) =>
-                <article>
-                    <p>{comment.author_username}</p>
-                    <p>{comment.created_at.toDateString()}</p>
-                    <p>{comment.id}</p>
-                    <p>{comment.message}</p>
-                    <p>{comment.post_id}</p>
-                </article>
-            )
-        }
+    return <main className={style.main} >
+        <article>
+            <h1>Detalhes do post</h1>
+            {fetchLoading ? 
+                <LoadingComponent text="Carregando post"/> :
+                post !== null && <PostComponent author={post.author} comments={post.comments} 
+                    id={post.id} likedByCurrentUser={post.likedByCurrentUser} likes={post.likes} 
+                    key={post.id} message={post.message} title={post.title} />
+            }
+        </article>
+        <article>
+            <h1>Commentários do post</h1>
+            <section className={style.commentsList} >
+                {fetchLoading ?
+                    <LoadingComponent text="Carregando comentários"/> :
+                    comments.map((comment) =>
+                        <CommentComponent message={comment.message} created_at={comment.created_at} key={comment.id} />
+                    )
+                }
+            </section>
+        </article>
     </main>
 }

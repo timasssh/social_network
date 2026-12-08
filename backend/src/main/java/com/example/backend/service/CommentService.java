@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -68,7 +69,8 @@ public class CommentService {
                         currentComment.getId(),
                         currentComment.getMessage(),
                         currentComment.getAuthor().getUsername(),
-                        currentComment.getPost().getId()
+                        currentComment.getPost().getId(),
+                        currentComment.getCreated_at()
                 ));
             }
 
@@ -79,6 +81,6 @@ public class CommentService {
     }
 
     public @NonNull ResponseCommentDTO convertCommentToDTO(@NonNull Comment commentToConvert) {
-        return new ResponseCommentDTO(commentToConvert.getId(), commentToConvert.getMessage(), commentToConvert.getAuthor().getUsername(), commentToConvert.getPost().getId());
+        return new ResponseCommentDTO(commentToConvert.getId(), commentToConvert.getMessage(), commentToConvert.getAuthor().getUsername(), commentToConvert.getPost().getId(), commentToConvert.getCreated_at());
     }
 }

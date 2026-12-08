@@ -150,7 +150,7 @@ export function PostComponent(postProps: postProps) {
     </>
 
     // TODO: refact "stopPropagation" and click handlers
-    return <article onClick={handleClickRedirection} className={style.post + " simpleShadow"}>
+    return <article onClick={handleClickRedirection} className={style.post + " simpleShadow" + (postProps.onClickRedirectionLink ? " cursorPointer" : "")}>
         {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} post_id={postProps.id} />}
 
         {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}

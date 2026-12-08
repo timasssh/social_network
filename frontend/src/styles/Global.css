@@ -90,3 +90,6 @@ body:has(.popUpMenu) {
 .popUpMenu [aria-invalid="true"] {
     outline: #ff0000 solid 2px;
 }
+.cursorPointer {
+    cursor: pointer;
+}
