@@ -2,7 +2,7 @@
     display: grid;
 
     align-content: flex-start;
-    max-width: 80vw;
+    width: 80vw;
 
     place-self: center;
 

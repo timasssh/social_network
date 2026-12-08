@@ -93,3 +93,6 @@ body:has(.popUpMenu) {
 .cursorPointer {
     cursor: pointer;
 }
+main {
+    padding-bottom: 3.5rem;
+}
