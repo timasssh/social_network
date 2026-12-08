@@ -17,6 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,7 @@ public class UserService {
     @Autowired
     private LikeRepository likeRepository;
     @Autowired
-    CommentRepository commentRepository;
+    private CommentRepository commentRepository;
 
     public List<ResponseUserDTO> selectAllUsers() {
         try {
@@ -58,6 +59,8 @@ public class UserService {
             throw exception;
         }
     }
+
+    @Transactional
     public void deleteAccount(@NonNull String email) {
         if (email.isBlank()) throw new PermissionDeniedException("Permission denied!");
 
@@ -68,6 +71,9 @@ public class UserService {
             for(ResponsePostDTO currentPost : postsToDelete) {
                 postRepository.delete(postService.getPostFromResponsePostDTO(currentPost));
             }
+
+            commentRepository.deleteAllByAuthorId(userToDelete.getId());
+            likeRepository.deleteAllByUserId(userToDelete.getId());
 
             userRepository.delete(userToDelete);
         } catch (Exception exception) {

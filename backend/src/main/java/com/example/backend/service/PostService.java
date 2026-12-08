@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,18 +101,20 @@ public class PostService {
             throw new Exception("Failed to edit post!");
         }
     }
+
+    @Transactional
     public void deletePost(Long id, String author) throws Exception {
         Post postToDelete = postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found!"));
 
-        if (!postToDelete.getAuthor().getUsername().equals(author)){
+        if (!postToDelete.getAuthor().getUsername().equals(author)) {
             throw new PermissionDeniedException("Permission to delete post denied");
         }
 
-        try {
-            postRepository.delete(postToDelete);
-        } catch (Exception exception) {
-            throw new Exception("Failed to edit post!");
-        }
+        // deletando likes e comentários relacionados a um post antes de deletar o post
+        likeRepository.deleteAllByPostId(id);
+        commentRepository.deleteAllByPostId(id);
+
+        postRepository.delete(postToDelete);
     }
 
     public static @NonNull Post convertDTOToPost(@NonNull PostRequestDTO postRequestDTO, User postAuthor) {

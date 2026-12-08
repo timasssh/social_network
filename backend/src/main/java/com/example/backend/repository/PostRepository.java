@@ -13,4 +13,8 @@ import java.util.List;
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByAuthor_Username(String username);
+
+    @Modifying
+    @Query("DELETE FROM Comment c WHERE c.author.id = :authorId")
+    void deleteAllByAuthorId(@Param("authorId") String authorId);
 }

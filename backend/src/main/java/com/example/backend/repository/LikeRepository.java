@@ -24,4 +24,12 @@ public interface LikeRepository extends JpaRepository<Like, LikeId> {
     boolean existsByPost_IdAndUser_Id(Long postId, String userId);
 
     long countByPost_Id(Long postId);
+
+    @Modifying
+    @Query("DELETE FROM Like l WHERE l.post.id = :postId")
+    void deleteAllByPostId(@Param("postId") Long postId);
+
+    @Modifying
+    @Query("DELETE FROM Like l WHERE l.user.id = :userId")
+    void deleteAllByUserId(@Param("userId") String userId);
 }
