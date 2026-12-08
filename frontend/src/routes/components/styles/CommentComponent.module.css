@@ -10,11 +10,11 @@
 }
 
 .commentHeader {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: max-content max-content auto;
     align-items: center;
+
     gap: 1rem;
-    flex-wrap: wrap;
 }
 
 .commentAuthors {
@@ -47,4 +47,13 @@
     font-size: small;
     font-weight: 300;
     color: #666;
+}
+
+.deleteCommentButton {
+    width: fit-content;
+
+    background-color: transparent;
+    border: none;
+    padding: 0.2rem;
+    justify-self: end;
 }

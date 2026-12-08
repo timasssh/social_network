@@ -50,3 +50,21 @@ export async function fetchPostComments(
 
     return data;
 }
+export async function fetchExludeComment(
+    commentId: number,
+    token: string | null
+): Promise<void> {
+    if(!token) throw new Error("Invalid session token :(");
+    
+    const response = await fetch(`/api/comments/${commentId}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    console.log(response);
+    if (!response.ok) {
+        throw new Error(`Erro HTTP: ${response.status}`);
+    }
+}

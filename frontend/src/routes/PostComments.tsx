@@ -72,7 +72,7 @@ export function PostComments() {
                 {fetchLoading ?
                     <LoadingComponent text="Carregando comentários"/> :
                     comments.map((comment) =>
-                        <CommentComponent message={comment.message} created_at={comment.created_at} key={comment.id} author={comment.author} postAuthor={comment.postAuthor} />
+                        <CommentComponent message={comment.message} created_at={comment.created_at} key={comment.id} author={comment.author} postAuthor={comment.postAuthor} postId={comment.id} />
                     )
                 }
             </section>
