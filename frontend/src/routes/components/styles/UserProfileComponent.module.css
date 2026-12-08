@@ -43,7 +43,7 @@
     display: grid;
 
     grid-template-rows: min-content min-content;
-    grid-template-columns: min-content min-content;
+    grid-template-columns: min-content 1fr;
 
     justify-content: end;
     align-items: center;
