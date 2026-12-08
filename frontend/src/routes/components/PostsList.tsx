@@ -7,6 +7,7 @@ import type Post from "../types/Post";
 import style from "./styles/PostsList.module.css";
 import { fetchPosts, fetchPostsFromUser } from "../services/PostService";
 import { useAuth } from "./AuthProviderComponent";
+import { Link } from "react-router-dom";
 
 export function PostsList({username} : {username?: string}) {
     const { token } = useAuth();
@@ -50,6 +51,16 @@ export function PostsList({username} : {username?: string}) {
     }
    
     return <section className={style.postsList}>
-        {fetchLoading ? <LoadingComponent text="Carregando"/> : posts.map((post) => <PostComponent key={post.id} id={post.id} title={post.title} message={post.message} author={post.author} likes={post.likes} likedByCurrentUser={post.likedByCurrentUser} comments={post.comments} />)}
+        {fetchLoading ?
+            <LoadingComponent text="Carregando"/> : 
+            posts.map((post) => 
+                <PostComponent key={post.id} id={post.id} 
+                    title={post.title} message={post.message} 
+                    author={post.author} likes={post.likes} 
+                    likedByCurrentUser={post.likedByCurrentUser} 
+                    comments={post.comments} 
+                    onClickRedirectionLink={`/notas/${post.id}/commentarios`} />
+            )
+        }
     </section>
 }

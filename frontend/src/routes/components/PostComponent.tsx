@@ -5,7 +5,7 @@ import { GoHeartFill, GoHeart } from "react-icons/go"
 import { useAuth } from "./AuthProviderComponent"
 import { TemporaryMessageComponent } from "./TemporaryMessageComponent"
 import { fetchDislike, fetchEditPostMessage, fetchExludePost, fetchLike } from "../services/PostService"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import { HiDotsHorizontal } from "react-icons/hi"
 import { FaGem } from "react-icons/fa"
@@ -14,19 +14,22 @@ import { HiAnnotation } from "react-icons/hi"
 import CreateCommentMenuComponent from "./CreateCommentMenuComponent"
 
 type postProps = {
-    "title": string,
-    "message": string,
-    "author": string,
-    "likes": number,
-    "id": number,
-    "likedByCurrentUser" : boolean,
-    "comments": number
+    title: string,
+    message: string,
+    author: string,
+    likes: number,
+    id: number,
+    likedByCurrentUser : boolean,
+    comments: number,
+    onClickRedirectionLink?: string
 }
 
 export function PostComponent(postProps: postProps) {
     const { token } = useAuth();
     const username = sessionStorage.getItem("username");
     const isPremiumUser = sessionStorage.getItem("premium");
+
+    const navigate = useNavigate();
     
     const [displayPost, setDisplayPost] = useState(true);
     
@@ -73,7 +76,9 @@ export function PostComponent(postProps: postProps) {
             }
         }
     }
-    function handleCreateCommentClick() {
+    function handleCreateCommentClick(event: React.MouseEvent<HTMLButtonElement>) {
+        event.stopPropagation();
+
         if(!token) {
             setError(new Error("Faça login para interagir com posts!"));
             return;
@@ -86,7 +91,9 @@ export function PostComponent(postProps: postProps) {
 
         setTimeout(() => setShowPostOptionsMenu(false), 2500);            
     }
-    function handleEditPostClick() {
+    function handleEditPostClick(event: React.MouseEvent<HTMLButtonElement>) {
+        event.stopPropagation();
+
         console.log(isPremiumUser);
         if(isPremiumUser == "true") {
             setShowEditPostMessageMenu(true);
@@ -133,19 +140,24 @@ export function PostComponent(postProps: postProps) {
         }
     }
 
+    function handleClickRedirection() {
+        if (postProps.onClickRedirectionLink) navigate(postProps.onClickRedirectionLink);
+    }
+
     if(!displayPost) return <>
         {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
         {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
     </>
 
-    return <article className={style.post + " simpleShadow"}>
+    // TODO: refact "stopPropagation" and click handlers
+    return <article onClick={handleClickRedirection} className={style.post + " simpleShadow"}>
         {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} post_id={postProps.id} />}
 
         {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
         {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
         <section className={style.postActions} >
-            <Link to={"/user/" + postProps.author} className={style.postAuthor}>@{postProps.author}</Link>
-            {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={() => handleMenuOptionsClick()} />}
+            <Link onClick={(event) => event.stopPropagation()} to={"/user/" + postProps.author} className={style.postAuthor}>@{postProps.author}</Link>
+            {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={(event) => {event.stopPropagation(); handleMenuOptionsClick()}} />}
             {showPostOptionsMenu && <section className={style.postOptionsMenu} >
                 <button onClick={deletePost} className="defaultButton">excluir post<BsTrashFill /></button>
                 <button onClick={handleEditPostClick} className="defaultButton">editar post<FaGem/></button>
@@ -166,7 +178,9 @@ export function PostComponent(postProps: postProps) {
 
         <section className={style.postInteractions}>
             <span className={style.postInteractionInfo} 
-            onClick={() => !token ? setError(new Error("Faça login para interagir com posts!")) : isLiked ? dislikePost() : likePost()}>
+            onClick={(event) => {
+                event.stopPropagation()
+                !token ? setError(new Error("Faça login para interagir com posts!")) : isLiked ? dislikePost() : likePost()}}>
                 {!isLiked ? <GoHeart className={style.postInteractionButton} /> : <GoHeartFill  className={style.postInteractionButton} />}{likesTotal}
             </span>
             <span className={style.postInteractionInfo}

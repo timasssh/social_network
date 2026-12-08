@@ -13,6 +13,7 @@ import { SignIn } from './routes/Signin.tsx'
 import { UserPage } from './routes/UserPage.tsx'
 import { AuthProvider } from './routes/components/AuthProviderComponent.tsx'
 import { PersonalPage } from './routes/PersonalPage.tsx'
+import { PostComments } from './routes/PostComments.tsx'
 
 const router = createBrowserRouter([
   {
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
       {
         path: "/me",
         element: <PersonalPage />
+      },
+      {
+        path: "/notas/:id/commentarios",
+        element: <PostComments />
       }
     ]
   }
