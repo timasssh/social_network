@@ -12,6 +12,7 @@ import { FaGem } from "react-icons/fa"
 import { BsTrashFill } from "react-icons/bs"
 import { HiAnnotation } from "react-icons/hi"
 import CreateCommentMenuComponent from "./CreateCommentMenuComponent"
+import { UsernameDisplayComponent } from "./UsernameDisplayComponent"
 
 type postProps = {
     title: string,
@@ -157,7 +158,7 @@ export function PostComponent(postProps: postProps) {
             {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
             {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
             <section className={style.postActions} >
-                <Link onClick={(event) => event.stopPropagation()} to={"/user/" + postProps.author} className={style.postAuthor}>@{postProps.author}</Link>
+                <UsernameDisplayComponent username={postProps.author} />
                 {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={(event) => {event.stopPropagation(); handleMenuOptionsClick()}} />}
                 {showPostOptionsMenu && <section className={style.postOptionsMenu} >
                     <button onClick={deletePost} className="defaultButton">excluir post<BsTrashFill /></button>

@@ -5,5 +5,46 @@
     display: flex;
     flex-direction: column;
     gap: 1ch;
+
     padding: 1ch;
+}
+
+.commentHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.commentAuthors {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.commentAuthor {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #000;
+}
+
+.commentReply {
+    font-size: small;
+    font-weight: 300;
+    color: #555;
+}
+
+.commentMessage {
+    font-size: 1rem;
+    color: #000;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.commentDate {
+    font-size: small;
+    font-weight: 300;
+    color: #666;
 }
