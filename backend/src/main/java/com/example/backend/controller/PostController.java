@@ -2,10 +2,12 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.PostEditRequestDTO;
 import com.example.backend.dto.PostRequestDTO;
+import com.example.backend.dto.ResponseCommentDTO;
 import com.example.backend.dto.ResponsePostDTO;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.User;
 import com.example.backend.exception.PermissionDeniedException;
+import com.example.backend.service.CommentService;
 import com.example.backend.service.PostService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,8 @@ import java.util.List;
 public class PostController {
     @Autowired
     private PostService postService;
+    @Autowired
+    private CommentService commentService;
 
     @GetMapping
     public ResponseEntity getAllPosts() {
@@ -78,6 +82,17 @@ public class PostController {
             return ResponseEntity.status(HttpStatus.ACCEPTED).build();
         } catch (PermissionDeniedException exception) {
             return ResponseEntity.status(403).body(exception.getMessage());
+        } catch (Exception exception) {
+            return ResponseEntity.badRequest().body(exception.getMessage());
+        }
+    }
+
+    @GetMapping("/{id}/comments")
+    public ResponseEntity getPostComments(@PathVariable Long id) {
+        try {
+            List<ResponseCommentDTO> post = commentService.selectAllCommentsFromPost(id);
+
+            return ResponseEntity.ok(post);
         } catch (Exception exception) {
             return ResponseEntity.badRequest().body(exception.getMessage());
         }

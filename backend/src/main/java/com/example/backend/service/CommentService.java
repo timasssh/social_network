@@ -28,7 +28,7 @@ public class CommentService {
     @Autowired
     private PostRepository postRepository;
 
-    private ResponseCommentDTO saveComment(CommentRequestDTO commentRequestDTO, @NonNull User author) throws Exception {
+    public ResponseCommentDTO saveComment(CommentRequestDTO commentRequestDTO, @NonNull User author) throws Exception {
         Comment newComment = new Comment();
         newComment.setMessage(commentRequestDTO.message());
         newComment.setAuthor(author);
