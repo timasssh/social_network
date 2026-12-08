@@ -154,9 +154,9 @@ export function PostComponent(postProps: postProps) {
     // TODO: refact "stopPropagation" and click handlers
     return <>
         {displayCommentMenu && <CreateCommentMenuComponent setErrorMessageFunction={setError} setSuccessMessageFunction={setSuccess} setVisibilityOfMenu={setDisplayCommentMenu} post_id={postProps.id} />}
+        {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
+        {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
         <article onClick={handleClickRedirection} className={style.post + " simpleShadow" + (postProps.onClickRedirectionLink ? " cursorPointer" : "")}>
-            {error !== null && <TemporaryMessageComponent displayingSeconds={3} text={error.message} setVariableToNull={setError} />}
-            {success !== null && <TemporaryMessageComponent displayingSeconds={3} text={success} setVariableToNull={setSuccess} />}
             <section className={style.postActions} >
                 <UsernameDisplayComponent username={postProps.author} />
                 {username === postProps.author && <HiDotsHorizontal className={style.postOptionsDisplayButton} onClick={(event) => {event.stopPropagation(); handleMenuOptionsClick()}} />}
