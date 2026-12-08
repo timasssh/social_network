@@ -5,12 +5,13 @@ import style from "./styles/UserProfileComponent.module.css"
 
 import { FaGem } from "react-icons/fa"
 import { TemporaryMessageComponent } from "./TemporaryMessageComponent"
-import { fetchDeleteProfile, fetchEditProfile } from "../services/UserService"
+import { fetchDeleteProfile, fetchEditProfile, fetchLoggedUserData } from "../services/UserService"
 import { useAuth } from "./AuthProviderComponent"
 import { ErrorComponent } from "./ErrorComponent"
 import { BsTrashFill } from "react-icons/bs"
 import { GoX } from "react-icons/go"
 import { useNavigate } from "react-router-dom"
+import { BiDownload } from "react-icons/bi"
 
 type userProfileProps = {
     user: User,
@@ -90,6 +91,34 @@ export function UserProfileComponent(props: userProfileProps) {
         logout();
     }
 
+    async function downloadUserData () {
+        try {
+            if(!token) throw new Error("Error when fetching user data");
+            const data = await fetchLoggedUserData(token);
+
+            const blob = new Blob(
+                [JSON.stringify(data, null, 4)],
+                { type: "application/json" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "user-data.json";
+
+            document.body.appendChild(link);
+            link.click();
+
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            if(error instanceof Error) {
+                setError(error);
+            }
+        }
+    }
+
     if(editingProfile) return <>
         <article className={style.profileWrapper} >
             <img className={style.userBanner} src="/background_texture_banner_image.jpg" alt="user banner image" />
@@ -132,6 +161,7 @@ export function UserProfileComponent(props: userProfileProps) {
         <article className={style.profileWrapper} >
             {success && <TemporaryMessageComponent text={success} displayingSeconds={3} setVariableToNull={setSuccess} redirectionLink={redirect} logOutAfterMessgae={loggingOut} />}
             <img className={style.userBanner} src="/background_texture_banner_image.jpg" alt="user banner image" />
+            {props.owner && <button onClick={downloadUserData} aria-description="Button to dowload user profile data" className={style.downloadProfileData} ><BiDownload color="#FFF" fontSize={"1.5rem"} /></button>}
             <section className={style.userWrapper} >
                 <img className={style.userPhoto} src="/user_photo_icon.svg" alt="user photo image" />
                 <section className={style.userInfoWrapper} >

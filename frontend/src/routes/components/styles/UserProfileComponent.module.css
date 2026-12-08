@@ -119,3 +119,30 @@
     display: flex;
     gap: 1rem;
 }
+
+.downloadProfileData {
+    position: absolute;
+    right: calc(10vw + 2rem);
+    transform: translateY(2rem);
+    padding: 1rem;
+
+    border-radius: 50%;
+    border: none;
+
+    background-color: #494949;
+    transition: 0.5s;
+    cursor: pointer;
+}
+.downloadProfileData:hover {
+    background-color: #4949F9;
+}
+.downloadProfileData:hover::before {
+    content: "Baixar informações do usuário";
+    position: absolute;
+    left: 0;
+    transform: translateX(-105%) translateY(-25%);
+
+    background-color: #00000010;
+    padding: 0.2rem 3rem;
+    /* border-radius: 2rem 0 0 2rem; */
+}
